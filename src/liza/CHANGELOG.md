@@ -1,3 +1,18 @@
+## Unreleased
+
+### Minor
+
+- `ripgrep`: 15.2.0 → 16.0.0
+- `pre-commit-uv`: 0.13.6 → 0.13.10
+- `pre-commit`: filelock==4.2.5, nodeenv==1.11.1, packaging==26.3, platformdirs==4.14.0, python-discovery==1.9.0, pyyaml==6.0.3, virtualenv==21.15.2 → filelock==4.3.2, nodeenv==1.12.0, packaging==26.4, platformdirs==4.14.9, python-discovery==1.9.8, pyyaml==6.0.4, virtualenv==21.15.14
+  - filelock: 4.2.5 → 4.3.2
+  - nodeenv: 1.11.1 → 1.12.0
+  - packaging: 26.3 → 26.4
+  - platformdirs: 4.14.0 → 4.14.9
+  - python-discovery: 1.9.0 → 1.9.8
+  - pyyaml: 6.0.3 → 6.0.4
+  - virtualenv: 21.15.2 → 21.15.14
+
 ## 1.4.0
 
 - `pre-commit`: filelock==4.2.4, nodeenv==1.11.0, python-discovery==1.6.7, virtualenv==21.15.1 → filelock==4.2.5, nodeenv==1.11.1, python-discovery==1.9.0, virtualenv==21.15.2
