@@ -44,19 +44,21 @@ find_clone() {
         >&2
       ;;
     *"dubious ownership in repository at '"*)
-      # The workspace belongs to another uid, usually because the container was created
-      # with a root-owned mount. Git refuses to read it, and trusting the path would not
-      # help: activation has to write its shim, settings and links into the workspace, so
-      # a trusted-but-unwritable checkout only moves the failure later, where it reads as
-      # a lock error instead of a permissions one. Name the real cause and the fix.
+      # The workspace belongs to another uid, usually because the container
+      # was created with a root-owned mount. Git refuses to read it, and
+      # trusting the path would not help: activation has to write its shim,
+      # settings and links into the workspace, so a trusted-but-unwritable
+      # checkout only moves the failure later, where it reads as a lock error
+      # instead of a permissions one. Name the real cause and the fix.
       local repo owner
-      repo=$(printf '%s' "$out" | \
-        sed -n "s/.*dubious ownership in repository at '\([^']*\)'.*/\1/p")
+      repo=$(printf '%s' "$out" \
+        | sed -n "s/.*dubious ownership in repository at '\([^']*\)'.*/\1/p")
       owner=$(stat -c %u "$repo" 2>/dev/null || echo '?')
       record_failure liza \
         "the workspace $repo is owned by uid $owner, not you (uid $(id -u))," \
-        "so Liza can't write its activation files there; recreate the container" \
-        "with a workspace your user owns, or chown it and run liza-activate"
+        "so Liza can't write its activation files there; recreate the" \
+        "container with a workspace your user owns, or chown it and run" \
+        "liza-activate"
       ;;
     *)
       record_failure liza "git can't read $PWD, so Liza isn't activated" \

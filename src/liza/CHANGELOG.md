@@ -1,3 +1,10 @@
+## Unreleased
+
+- Activation reported `git can't read <workspace>` when the workspace belonged
+  to another uid; it now names the workspace, its owning uid and yours, and
+  says to recreate the container with a workspace your user owns, or to chown
+  it and run `liza-activate`.
+
 ## 1.4.0
 
 - `pre-commit`: filelock==4.2.4, nodeenv==1.11.0, python-discovery==1.6.7, virtualenv==21.15.1 → filelock==4.2.5, nodeenv==1.11.1, python-discovery==1.9.0, virtualenv==21.15.2
