@@ -9,6 +9,8 @@ steps_dir=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 . "$steps_dir/claude_ready.sh"
 # shellcheck source=activation-lib.sh
 . "$steps_dir/activation-lib.sh"
+# shellcheck source=volume_owner.sh
+. "$steps_dir/volume_owner.sh"
 # shellcheck source=provider-catalog.sh
 . "$steps_dir/provider-catalog.sh"
 # liza-toolchain stages configure.args, env.append and AGENT_TOOLS.md in
@@ -30,10 +32,13 @@ liza_volume_ready() { # consequence
   return 1
 }
 
-# Sets top to the root of the clone around the working directory. Outside a
-# repository, prints a note and fails; any other git error is recorded.
+# Sets top to the root of the clone around the working directory. Git refuses a
+# workspace another uid owns; this claims it as onCreate claims the Feature's
+# volume, before activation writes, and retries. A foreign non-root uid's
+# workspace stays refused. Outside a repository, prints a note and fails; any
+# other git error is recorded.
 find_clone() {
-  local out
+  local out repo owner
   if out=$(git rev-parse --show-toplevel 2>&1); then
     top=$out
     return 0
@@ -42,6 +47,22 @@ find_clone() {
     *"not a git repository"*)
       echo "liza: $PWD isn't in a git repository, so no clone is activated" \
         >&2
+      ;;
+    *"dubious ownership in repository at '"*)
+      repo=$(printf '%s' "$out" \
+        | sed -n "s/.*dubious ownership in repository at '\(.*\)'.*/\1/p")
+      fix_volume_owner "$repo" "Liza can't write its activation files there" \
+        >/dev/null 2>&1
+      if out=$(git rev-parse --show-toplevel 2>&1); then
+        top=$out
+        return 0
+      fi
+      owner=$(stat -c %u "$repo" 2>/dev/null || echo '?')
+      record_failure liza \
+        "the workspace $repo is owned by uid $owner, not you (uid $(id -u))," \
+        "so Liza can't write its activation files there; recreate the" \
+        "container with a workspace your user owns, or chown it and run" \
+        "liza-activate"
       ;;
     *)
       record_failure liza "git can't read $PWD, so Liza isn't activated" \

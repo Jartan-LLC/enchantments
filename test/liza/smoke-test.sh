@@ -2171,4 +2171,37 @@ plain_rc=$?
 check "plain deactivate succeeds and leaves the toolchain alone" \
   test "$plain_rc" -eq 0 -a ! -e "$tools_home/claude-calls"
 
+# A workspace another uid owns, as a root-owned mount: root's files are taken
+# with sudo and activation goes on. A foreign non-root uid's workspace stays
+# refused, with the same wording, before activation writes anything.
+find_in() { # clone -> "ok <top>" or fail
+  (cd "$1" && HOME="$stub_home" bash -c \
+    '. "$1/activation-steps.sh" 2>/dev/null
+     if find_clone; then echo "ok $top"; else echo fail; fi' _ "$liza_dir")
+}
+rooted_ws=$(stub_clone rooted-workspace)
+sudo -n chown -R 0:0 "$rooted_ws"
+check "the test workspace is root's" \
+  test -n "$(find "$rooted_ws" -user 0 -print -quit)"
+check "a root-owned workspace is claimed and activated" \
+  test "$(find_in "$rooted_ws")" = "ok $rooted_ws"
+check "and every file is the user's now" \
+  test -z "$(find "$rooted_ws" ! -user "$(id -u)" -print -quit)"
+foreign_ws=$(stub_clone foreign-workspace)
+sudo -n chown -R 4242:4242 "$foreign_ws"
+rm -f "$stub_home/.cache/enchantments/liza.failures"
+check "a foreign-uid workspace is refused" \
+  test "$(find_in "$foreign_ws")" = fail
+refusal="the workspace $foreign_ws is owned by uid 4242, not you"
+refusal+=" (uid $(id -u)), so Liza can't write its activation files there;"
+refusal+=" recreate the container with a workspace your user owns, or chown"
+refusal+=" it and run liza-activate"
+check "naming it, its uid and both fixes" \
+  grep -qF "$refusal" "$stub_home/.cache/enchantments/liza.failures"
+check "and it is left alone, with no activation file written" \
+  test -z "$(find "$foreign_ws" ! -user 4242 -print -quit)" \
+  -a "$(cat "$foreign_ws/.claude/settings.local.json")" = '{}' \
+  -a ! -e "$foreign_ws/CLAUDE.local.md"
+sudo -n rm -rf "$rooted_ws" "$foreign_ws"
+
 exit $((failures > 0))
