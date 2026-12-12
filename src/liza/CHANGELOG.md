@@ -7,6 +7,16 @@
   to you with passwordless sudo, and activation goes ahead. A workspace owned
   by a different non-root uid is still refused, before activation writes
   anything, naming the workspace, its owner and both fixes.
+- `ripgrep`: 15.2.0 → 16.0.0
+- `pre-commit-uv`: 0.13.6 → 0.13.13
+- `pre-commit`: filelock==4.2.5, nodeenv==1.11.1, packaging==26.3, platformdirs==4.14.0, python-discovery==1.9.0, pyyaml==6.0.3, virtualenv==21.15.2 → filelock==4.3.3, nodeenv==1.12.0, packaging==26.4, platformdirs==4.14.9, python-discovery==1.9.10, pyyaml==6.0.4, virtualenv==21.16.0
+  - filelock: 4.2.5 → 4.3.3
+  - nodeenv: 1.11.1 → 1.12.0
+  - packaging: 26.3 → 26.4
+  - platformdirs: 4.14.0 → 4.14.9
+  - python-discovery: 1.9.0 → 1.9.10
+  - pyyaml: 6.0.3 → 6.0.4
+  - virtualenv: 21.15.2 → 21.16.0
 
 ## 1.4.0
 
