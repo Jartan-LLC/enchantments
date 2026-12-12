@@ -1,6 +1,4 @@
-## Unreleased
-
-### Minor
+## 1.5.0
 
 - Activation claims a workspace another uid owns, as container creation
   claims the Feature's volume: files a root container left there are chowned
