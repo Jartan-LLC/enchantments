@@ -1,3 +1,33 @@
+## Unreleased
+
+### Minor
+
+- `ast-grep`: 0.51.0 → 0.51.3
+- `yq`: v4.54.1 → v4.54.3
+- `rtk`: v1.1.0 → v1.3.0
+- `uv`: 0.13.6 → 0.13.13
+- `node`: v26.13.0 → v26.14.0
+- `go`: 1.27.3 → 1.27.4
+- `semble`: anyio==4.15.1, click==8.5.0, filelock==4.2.5, httpcore2==2.16.0, httpx2==2.16.0, huggingface-hub==2.4.0, idna==3.20, model2vec==0.10.0, numpy==2.5.4, packaging==26.3, pyyaml==6.0.3, semble==0.7.1, tree-sitter==0.26.0, wcwidth==0.9.4 → anyio==4.16.0, click==8.5.1, filelock==4.3.3, httpcore2==2.18.0, httpx2==2.18.0, huggingface-hub==2.6.0, idna==3.21, model2vec==0.12.1, numpy==2.5.5, packaging==26.4, pyyaml==6.0.4, semble==0.9.0, tree-sitter==0.26.1, wcwidth==0.9.6
+  - anyio: 4.15.1 → 4.16.0
+  - click: 8.5.0 → 8.5.1
+  - cloudpickle: removed
+  - filelock: 4.2.5 → 4.3.3
+  - httpcore2: 2.16.0 → 2.18.0
+  - httpx2: 2.16.0 → 2.18.0
+  - huggingface-hub: 2.4.0 → 2.6.0
+  - idna: 3.20 → 3.21
+  - joblib: removed
+  - model2vec: 0.10.0 → 0.12.1
+  - model2vec-rs: added 0.6.0
+  - numpy: 2.5.4 → 2.5.5
+  - packaging: 26.3 → 26.4
+  - pyyaml: 6.0.3 → 6.0.4
+  - scipy: added 1.18.1
+  - semble: 0.7.1 → 0.9.0
+  - tree-sitter: 0.26.0 → 0.26.1
+  - wcwidth: 0.9.4 → 0.9.6
+
 ## 1.7.0
 
 - `semble`: filelock==4.2.4, hf-xet==1.7.1 → filelock==4.2.5, hf-xet==1.8.0
