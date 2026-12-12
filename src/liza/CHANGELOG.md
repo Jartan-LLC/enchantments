@@ -1,3 +1,13 @@
+## Unreleased
+
+### Minor
+
+- Activation claims a workspace another uid owns, as container creation
+  claims the Feature's volume: files a root container left there are chowned
+  to you with passwordless sudo, and activation goes ahead. A workspace owned
+  by a different non-root uid is still refused, before activation writes
+  anything, naming the workspace, its owner and both fixes.
+
 ## 1.4.0
 
 - `pre-commit`: filelock==4.2.4, nodeenv==1.11.0, python-discovery==1.6.7, virtualenv==21.15.1 → filelock==4.2.5, nodeenv==1.11.1, python-discovery==1.9.0, virtualenv==21.15.2
