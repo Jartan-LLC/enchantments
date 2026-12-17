@@ -4,8 +4,8 @@
 # it.
 
 # pin asset codebase-memory-mcp repo=DeusData/codebase-memory-mcp
-CBM_TAG='v0.12.1'
+CBM_TAG='v0.13.0'
 CBM_ASSET_X86_64='codebase-memory-mcp-linux-amd64-portable.tar.gz'
-CBM_SHA256_X86_64='8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1'
+CBM_SHA256_X86_64='1d5faa15a19db9237fc5ccba5820f9c8c097b9e5001e28e99df7af98614c7681'
 CBM_ASSET_AARCH64='codebase-memory-mcp-linux-arm64-portable.tar.gz'
-CBM_SHA256_AARCH64='ed0f1f548cd79b121c401c2e9f7841c189a001af26d3768368088c24f6a53533'
+CBM_SHA256_AARCH64='499af48ba7988bb32c5a416bb7eadf1d199224fa9f0f05133d83bb6da300e558'
