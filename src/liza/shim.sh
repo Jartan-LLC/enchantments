@@ -34,6 +34,231 @@ init_args() { # project-root-var args...
   [ "$subcommand" = init ] && ! $help
 }
 
+# Succeeds when relative path $2 is $1 or below it; "." is the repo root.
+rel_within() { # root path
+  [ "$1" = . ] && return 0
+  [ "$2" = "$1" ] || [[ $2 == "$1"/* ]]
+}
+
+# Prints the depth of relative directory $1, counting the repo root as 0.
+rel_depth() { # path
+  local depth=1 rest=$1
+  [ "$1" = . ] && {
+    echo 0
+    return
+  }
+  while [[ $rest == */* ]]; do
+    rest=${rest#*/}
+    depth=$((depth + 1))
+  done
+  echo "$depth"
+}
+
+# Fills the array named $1 with the tracked Python project roots Liza v0.10.0
+# autodetects, shallowest first, as paths relative to $2 ("." for the root).
+python_candidate_roots() { # array-name top
+  local -n roots_out=$1
+  local top=$2 file base root
+  local pyproject='^[[:space:]]*\[(project|tool[.](poetry|pdm))\]'
+  local -a dirs=()
+  local -A seen=()
+  pyproject+='[[:space:]]*$'
+  while IFS= read -r -d '' file; do
+    [[ $file == *$'\n'* ]] && continue
+    base=${file##*/}
+    case $base in
+      pyproject.toml)
+        grep -Eq "$pyproject" "$top/$file" || continue
+        ;;
+      setup.cfg | setup.py | requirements.txt) ;;
+      *) continue ;;
+    esac
+    root=${file%/*}
+    [ "$root" = "$file" ] && root=.
+    if [ -z "${seen[$root]+set}" ]; then
+      seen[$root]=1
+      dirs+=("$root")
+    fi
+  done < <(git -C "$top" ls-files -z)
+  roots_out=()
+  while IFS= read -r root; do
+    roots_out+=("$root")
+  done < <(for root in "${dirs[@]}"; do
+    printf '%s\t%s\n' "$(rel_depth "$root")" "$root"
+  done | sort -t$'\t' -k1,1n -k2,2 | cut -f2-)
+}
+
+# Succeeds when the index for root $1 with target-only $2 includes directory
+# $3. Liza passes target-only only as "src".
+root_index_covers() { # root target-only dir
+  local root=$1 src
+  if [ -n "$2" ]; then
+    if [ "$root" = . ]; then src=src; else src=$root/src; fi
+    rel_within "$src" "$3"
+  else
+    rel_within "$root" "$3"
+  fi
+}
+
+# Fills the array named $1 with --scip-search-plan arguments that replace
+# overlapping Python roots with one per kept root. Liza v0.10.0's scip-python
+# index covers a root's whole tree, so an ancestor root and a nested root emit
+# the nested root's files twice, and scip-search v0.3.0's aggregate-index
+# rejects the duplicate. Leaves $1 empty when no roots overlap.
+python_plan_args() { # array-name top
+  local -n plan_args=$1
+  local top=$2 root file other a d eligible all_src covered excluded src cwd
+  local overlap=false
+  local -a candidates=() inputs=() kept=() python=()
+  local -A target=()
+  plan_args=()
+  while IFS= read -r -d '' file; do
+    if [[ $file == *.py && $file != *$'\n'* ]]; then
+      python+=("$file")
+    fi
+  done < <(git -C "$top" ls-files -z)
+  [ "${#python[@]}" -gt 0 ] || return 0
+  python_candidate_roots candidates "$top"
+  [ "${#candidates[@]}" -ge 2 ] || return 0
+  for root in "${candidates[@]}"; do
+    eligible=0 all_src=1
+    if [ "$root" = . ]; then src=src; else src=$root/src; fi
+    for file in "${python[@]}"; do
+      rel_within "$root" "$file" || continue
+      excluded=false
+      for other in "${candidates[@]}"; do
+        [ "$other" = "$root" ] && continue
+        if rel_within "$root" "$other" \
+          && rel_within "$other" "$file"; then
+          excluded=true
+          break
+        fi
+      done
+      if $excluded; then continue; fi
+      eligible=1
+      if ! rel_within "$src" "$file"; then all_src=0; fi
+    done
+    [ "$eligible" -eq 1 ] || continue
+    inputs+=("$root")
+    if [ "$all_src" -eq 1 ]; then target[$root]=src; else target[$root]=; fi
+  done
+  [ "${#inputs[@]}" -ge 2 ] || return 0
+  for a in "${inputs[@]}"; do
+    for d in "${inputs[@]}"; do
+      [ "$a" = "$d" ] && continue
+      if root_index_covers "$a" "${target[$a]}" "$d"; then
+        overlap=true
+        break 2
+      fi
+    done
+  done
+  if ! $overlap; then return 0; fi
+  for d in "${inputs[@]}"; do
+    covered=false
+    for a in "${inputs[@]}"; do
+      [ "$a" = "$d" ] && continue
+      if root_index_covers "$a" "${target[$a]}" "$d"; then
+        covered=true
+        break
+      fi
+    done
+    if ! $covered; then kept+=("$d"); fi
+  done
+  for root in "${kept[@]}"; do
+    cwd=$top
+    [ "$root" = . ] || cwd=$top/$root
+    if [ -n "${target[$root]}" ]; then
+      plan_args+=(--scip-search-plan "python=$cwd,${target[$root]}")
+    else
+      plan_args+=(--scip-search-plan "python=$cwd")
+    fi
+  done
+}
+
+# Succeeds when $@ is a pairing init that can take a Python plan override: no
+# description, a provider flag, no Python plan override, and an explicit
+# --scip-search list, if given, that includes python.
+python_plan_allowed() { # liza-init-arguments...
+  local arg value spec lang
+  local saw_provider=false explicit_scip=false explicit_python=false
+  local plan_given=false plan_option=false seen_init=false
+  while [ $# -gt 0 ]; do
+    arg=$1
+    shift
+    plan_option=false
+    case $arg in
+      init)
+        if $seen_init; then return 1; fi
+        seen_init=true
+        ;;
+      --) return 1 ;;
+      -h | --help) return 1 ;;
+      --claude | --codex | --copilot | --cursor | --gemini | --mistral | \
+        --opencode | --pi)
+        saw_provider=true
+        ;;
+      --claude=* | --codex=* | --copilot=* | --cursor=* | --gemini=* | \
+        --mistral=* | --opencode=* | --pi=*)
+        value=${arg#*=}
+        case ${value,,} in 1 | t | true) saw_provider=true ;; esac
+        ;;
+      --provider)
+        value=${1-}
+        [ $# -gt 0 ] && shift
+        [ -z "$value" ] || saw_provider=true
+        ;;
+      --provider=*)
+        value=${arg#*=}
+        [ -z "$value" ] || saw_provider=true
+        ;;
+      --scip-search)
+        explicit_scip=true
+        value=${1-}
+        [ $# -gt 0 ] && shift
+        value=${value#"${value%%[![:space:]]*}"}
+        value=${value%"${value##*[![:space:]]}"}
+        [ "$value" = python ] && explicit_python=true
+        ;;
+      --scip-search=*)
+        explicit_scip=true
+        value=${arg#*=}
+        value=${value#"${value%%[![:space:]]*}"}
+        value=${value%"${value##*[![:space:]]}"}
+        [ "$value" = python ] && explicit_python=true
+        ;;
+      --scip-search-plan)
+        plan_option=true
+        value=${1-}
+        [ $# -gt 0 ] && shift
+        ;;
+      --scip-search-plan=*)
+        plan_option=true
+        value=${arg#*=}
+        ;;
+      -C | --project-root | --update-channel | --agent-env-deny | --branch | \
+        --config | --default-cli | --default-doer-cli | \
+        --default-reviewer-cli | --entry-point | --max-instances | \
+        --post-worktree-cmd | --spec | --validation-execution)
+        [ $# -gt 0 ] && shift
+        continue
+        ;;
+      -*) continue ;;
+      *) return 1 ;;
+    esac
+    if $plan_option; then
+      spec=${value#"${value%%[![:space:]]*}"}
+      if [[ $spec == *=* ]]; then
+        lang=${spec%%=*}
+        lang=${lang%"${lang##*[![:space:]]}"}
+        if [ "$lang" = python ]; then plan_given=true; fi
+      fi
+    fi
+  done
+  if $plan_given; then return 1; fi
+  if $explicit_scip && ! $explicit_python; then return 1; fi
+  $saw_provider
+}
+
 here=$(dirname "$(readlink -f "$0")")
 # shellcheck source=provider-catalog.sh
 source "$here/provider-catalog.sh"
@@ -722,6 +947,12 @@ if [ -d "$liza_toolchain" ] && [ -f "$HOME/.liza/toolchain/env.sh" ]; then
   # shellcheck source=/dev/null
   source "$HOME/.liza/toolchain/env.sh"
 fi
+# scip-search v0.3.0's aggregate-index rejects the duplicate document paths
+# Liza v0.10.0 emits for a Python root that contains another.
+scip_plan_args=()
+if truthy "${LIZA_ENABLE_SCIP_SEARCH:-}" && python_plan_allowed "$@"; then
+  python_plan_args scip_plan_args "$top"
+fi
 # Liza's multi-agent init refuses without pre-commit, and a login shell on an
 # image whose /etc/profile resets PATH has dropped the Feature's.
 command -v pre-commit >/dev/null \
@@ -815,7 +1046,7 @@ if $will_hold_contract; then
 fi
 
 # --- Run Liza's init ---
-"$real_liza" "$@"
+"$real_liza" "$@" "${scip_plan_args[@]}"
 rc=$?
 # The refusal code is the shim's own: init failing with it is still a failure.
 [ "$rc" -eq "$liza_refused" ] && rc=1

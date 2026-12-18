@@ -14,6 +14,15 @@
       "liza-toolchain": {}
     }
   },
+  "nested-python": {
+    "image": "mcr.microsoft.com/devcontainers/base:trixie",
+    "onCreateCommand": "git init -q && git config core.fileMode false && echo '/.devcontainer/' >> .git/info/exclude && mkdir -p .claude src ci && echo '{}' > .claude/settings.json && printf '.claude/settings.local.*\\n*.scip\\nstacklit.json\\nfunctional-clusters.json\\n' > .gitignore && printf '[project]\\nname = \"fixture\"\\nversion = \"0.1.0\"\\n' > pyproject.toml && printf 'def f():\\n    return 1\\n' > src/lib.py && printf 'def test_f():\\n    assert True\\n' > conftest.py && printf 'requests\\n' > ci/requirements.txt && printf 'def g():\\n    return 2\\n' > ci/changes.py && git add . && git -c user.name=t -c user.email=t@t commit -qm fixture && claude mcp add --scope local context7 -- true",
+    "features": {
+      "claude-code": {},
+      "liza": {},
+      "liza-toolchain": {}
+    }
+  },
   "toolchain": {
     "image": "mcr.microsoft.com/devcontainers/base:trixie",
     "onCreateCommand": "git init -q && git config core.fileMode false && echo '/.devcontainer/' >> .git/info/exclude && mkdir -p .claude && echo '{}' > .claude/settings.json && echo '.claude/settings.local.*' > .gitignore && git add .claude .gitignore && git -c user.name=t -c user.email=t@t commit -qm fixture",
