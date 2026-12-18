@@ -1,4 +1,4 @@
-## Unreleased
+## 1.5.1
 
 - A repo with a Python project at its root and a nested Python project, such
   as `ci/` with its own `requirements.txt`, no longer fails its post-checkout
