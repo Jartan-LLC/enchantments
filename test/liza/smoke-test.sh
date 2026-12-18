@@ -2006,6 +2006,70 @@ check "init --help goes straight to Liza" \
   -a ! -L "$refusals_clone/CLAUDE.local.md"
 rm -f "$refusals_clone/.liza-help-call"
 
+# Liza v0.10.0's Python SCIP autodiscovery gives an ancestor root a plan that
+# covers nested roots too; scip-search v0.3.0's aggregate-index rejects the
+# duplicate documents. The shim replaces overlapping roots with one plain
+# override, and leaves other inits and plans alone.
+stub_liza <<'EOF'
+echo "$*" >"$HOME/init-args"
+settings "$hook"
+EOF
+python_fixture() { # name [nested]
+  local dir=$stub_home/$1
+  git init -q -b main "$dir" || return 1
+  git -C "$dir" config user.name t
+  git -C "$dir" config user.email t@t
+  mkdir -p "$dir/.claude" "$dir/src" "$dir/ci"
+  echo '{}' >"$dir/.claude/settings.json"
+  printf '[project]\nname = "fixture"\nversion = "0.1.0"\n' \
+    >"$dir/pyproject.toml"
+  printf 'def f():\n    return 1\n' >"$dir/src/lib.py"
+  printf 'def test_f():\n    assert True\n' >"$dir/conftest.py"
+  if [ "${2-}" = nested ]; then
+    printf 'requests\n' >"$dir/ci/requirements.txt"
+    printf 'def g():\n    return 2\n' >"$dir/ci/changes.py"
+  fi
+  git -C "$dir" add .
+  git -C "$dir" -c commit.gpgsign=false commit -qm fixture
+  echo "$dir"
+}
+python_init() { # dir more-init-args...
+  (cd "$1" && HOME="$stub_home" LIZA_ENABLE_SCIP_SEARCH=1 \
+    bash "$shim" init --claude --yes "${@:2}" </dev/null >/dev/null 2>&1)
+}
+nested_py=$(python_fixture nested-python nested)
+python_init "$nested_py"
+nested_rc=$?
+check "a nested Python project's pairing init succeeds" \
+  test "$nested_rc" -eq 0
+check "and gets one Python plan for the outer root" \
+  test "$(cat "$stub_home/init-args")" \
+  = "init --claude --yes --scip-search-plan python=$nested_py"
+
+override_py=$(python_fixture nested-python-override nested)
+python_init "$override_py" --scip-search-plan "python=$override_py/ci"
+check "a Python plan the caller gives is kept alone" \
+  test "$(cat "$stub_home/init-args")" = \
+  "init --claude --yes --scip-search-plan python=$override_py/ci"
+
+plain_py=$(python_fixture plain-python)
+python_init "$plain_py"
+check "a Python project without nested roots keeps Liza's plan" \
+  test "$(cat "$stub_home/init-args")" = "init --claude --yes"
+
+go_py=$(python_fixture go-only-python nested)
+python_init "$go_py" --scip-search go
+check "an explicit language list without python gets no Python plan" \
+  test "$(cat "$stub_home/init-args")" = "init --claude --yes --scip-search go"
+
+full_py=$(python_fixture full-python nested)
+(cd "$full_py" && HOME="$stub_home" LIZA_ENABLE_SCIP_SEARCH=1 \
+  bash "$shim" init goal --claude --yes </dev/null >/dev/null 2>&1)
+full_rc=$?
+check "a full workspace init gets no pairing Python plan" \
+  test "$full_rc" -eq 0 \
+  -a "$(cat "$stub_home/init-args")" = "init goal --claude --yes"
+
 # Init finds the Feature's pre-commit when PATH has none, as in a login shell
 # whose /etc/profile reset PATH, and yours when PATH has one.
 path_clone=$(stub_clone path-clone)

@@ -1,3 +1,12 @@
+## Unreleased
+
+- A repo with a Python project at its root and a nested Python project, such
+  as `ci/` with its own `requirements.txt`, no longer fails its post-checkout
+  hook with `duplicate aggregate document path`. Activation passes Liza a
+  Python SCIP plan with one root, so the nested project's files are indexed
+  once, under the outer root. Python roots that don't nest keep Liza's own
+  plan.
+
 ## 1.5.0
 
 - Activation claims a workspace another uid owns, as container creation
