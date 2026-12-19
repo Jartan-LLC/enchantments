@@ -1,12 +1,9 @@
-## Unreleased
+## 1.8.0
 
 - semble's sparse model, Shimmer, is pinned by revision and sha256 and installed in the
   volume, so semble never downloads it at runtime.
 - A start warns when one of semble's model folders is gone from the volume, and the next
   create fetches it again. Before, semble's offline searches failed until a pin changed.
-
-### Minor
-
 - `semble`: anyio==4.15.1, click==8.5.0, filelock==4.2.5, hf-xet==1.8.0, httpcore2==2.16.0, httpx2==2.16.0, huggingface-hub==2.4.0, idna==3.20, model2vec==0.10.0, numpy==2.5.4, packaging==26.3, pyyaml==6.0.3, semble==0.7.1, tree-sitter==0.26.0, wcwidth==0.9.4 → anyio==4.16.0, click==8.5.1, filelock==4.5.1, hf-xet==1.8.2, httpcore2==2.18.1, httpx2==2.18.1, huggingface-hub==2.7.0, idna==3.22, model2vec==0.12.1, numpy==2.5.5, packaging==26.4, pyyaml==6.0.4, semble==0.9.1, tree-sitter==0.26.1, wcwidth==0.9.6
   - anyio: 4.15.1 → 4.16.0
   - click: 8.5.0 → 8.5.1

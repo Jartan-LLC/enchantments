@@ -1,6 +1,4 @@
-## Unreleased
-
-### Minor
+## 1.6.0
 
 - `ripgrep`: 15.2.0 → 16.0.0
 - `pre-commit-uv`: 0.13.6 → 0.13.14

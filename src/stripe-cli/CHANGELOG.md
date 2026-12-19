@@ -1,6 +1,4 @@
-## Unreleased
-
-### Minor
+## 1.2.0
 
 - `stripe-cli`: v1.55.6 → v1.56.3
 
