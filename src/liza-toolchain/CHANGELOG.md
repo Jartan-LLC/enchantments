@@ -27,7 +27,7 @@
   - semble: 0.7.1 → 0.9.1
   - tree-sitter: 0.26.0 → 0.26.1
   - wcwidth: 0.9.4 → 0.9.6
-- semble's embedding model is blink-code-16M-int8, semble's default since 0.8, in place of
+- semble's embedding model is blink-code-16M-int8, semble's default since 0.7.4, in place of
   potion-code-16M-v2.
 - semble skips the files `.git/info/exclude` lists.
 
