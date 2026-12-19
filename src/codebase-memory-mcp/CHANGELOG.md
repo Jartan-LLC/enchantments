@@ -1,6 +1,4 @@
-## Unreleased
-
-### Minor
+## 1.2.0
 
 - `codebase-memory-mcp`: v0.12.1 → v0.13.0
 
