@@ -21,11 +21,15 @@ hook() { # command-substring
 no_hook() { # command-substring
   [ -f .claude/settings.local.json ] && ! hook "$1"
 }
-# Offline, so it answers only from the pinned local model.
+# Offline and with an empty model cache, so it answers only from the pinned
+# local models; pipefail, so a semble error isn't hidden by jq.
 semble_answers() {
+  local cache
+  cache=$(mktemp -d)
   # shellcheck source=/dev/null # written at create time
-  (. ~/.liza/toolchain/env.sh \
-    && HF_HUB_OFFLINE=1 semble search fixture "$PWD" --content all \
+  (set -o pipefail && . ~/.liza/toolchain/env.sh \
+    && HF_HUB_OFFLINE=1 HF_HOME=$cache HF_HUB_CACHE=$cache \
+      semble search fixture "$PWD" --content all \
     | jq -e '.results | length > 0' >/dev/null)
 }
 for tool in ast-grep yq stacklit scip-search functional-clusters mdtoc \
@@ -84,12 +88,27 @@ check "a dropped tool's pin isn't reported" \
   bash -c "! grep -qs dropped-tool $reports/liza-toolchain.failures.reported"
 rm /mnt/enchantments/liza/bin/.pins/dropped-tool
 
-# A stale pin is reinstalled on the next create.
+# A stale pin is reinstalled on the next create. semble's models are fetched
+# into emptied directories, so a file an older pin left behind goes.
 pins=/mnt/enchantments/liza/bin/.pins
+models=/mnt/enchantments/liza/lib
 echo stale >"$pins/yq"
+echo stale >"$pins/semble"
+touch "$models/semble-model/modules.json"
 bash /usr/local/share/enchantments/liza-toolchain/onCreate.sh >/dev/null 2>&1
 check "a stale pin is reinstalled" \
   bash -c "! grep -qx stale $pins/yq && yq --version"
+semble_reinstalled() {
+  local dir
+  ! grep -qx stale "$pins/semble" || return 1
+  for dir in semble-model semble-sparse-model; do
+    [ "$(cd "$models/$dir" && echo *)" = \
+      "config.json model.safetensors tokenizer.json" ] || return 1
+  done
+  semble_answers
+}
+check "a stale semble pin refetches both models, and only their files" \
+  semble_reinstalled
 
 # Tools gone from the volume are reported at start, unless failures are
 # pending, and installed again on the next create. A first start reports what
