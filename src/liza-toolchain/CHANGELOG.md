@@ -1,3 +1,8 @@
+## Unreleased
+
+- `semble`: model2vec-rs==0.6.0 → model2vec-rs==0.6.1
+  - model2vec-rs: 0.6.0 → 0.6.1
+
 ## 1.8.0
 
 - semble's sparse model, Shimmer, is pinned by revision and sha256 and installed in the
