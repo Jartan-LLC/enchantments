@@ -24,10 +24,9 @@ no_hook() { # command-substring
 # Offline and with an empty model cache, so it answers only from the pinned
 # local models; pipefail, so a semble error isn't hidden by jq.
 semble_answers() {
-  local cache
-  cache=$(mktemp -d)
   # shellcheck source=/dev/null # written at create time
-  (set -o pipefail && . ~/.liza/toolchain/env.sh \
+  (cache=$(mktemp -d) && trap 'rm -rf "$cache"' EXIT \
+    && set -o pipefail && . ~/.liza/toolchain/env.sh \
     && HF_HUB_OFFLINE=1 HF_HOME=$cache HF_HUB_CACHE=$cache \
       semble search fixture "$PWD" --content all \
     | jq -e '.results | length > 0' >/dev/null)
@@ -88,8 +87,8 @@ check "a dropped tool's pin isn't reported" \
   bash -c "! grep -qs dropped-tool $reports/liza-toolchain.failures.reported"
 rm /mnt/enchantments/liza/bin/.pins/dropped-tool
 
-# A stale pin is reinstalled on the next create. semble's models are fetched
-# into emptied directories, so a file an older pin left behind goes.
+# A stale pin is reinstalled on the next create. semble's models replace their
+# directories whole, so a file an older pin left behind goes.
 pins=/mnt/enchantments/liza/bin/.pins
 models=/mnt/enchantments/liza/lib
 echo stale >"$pins/yq"

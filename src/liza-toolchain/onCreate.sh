@@ -193,20 +193,24 @@ install_pinned uv "$UV_TAG" install_asset \
   "https://github.com/astral-sh/uv/releases/download/$UV_TAG/$uv_asset" \
   "$(pinned UV_SHA256)" "${uv_asset%.tar.gz}/uv" "$lib/uv/uv"
 
-# Empties a directory, then fetches a Hugging Face model's files into it from
-# its pins.sh entry: <prefix>_REVISION, and <prefix>_FILE_<key> and
-# <prefix>_SHA256_<key> for each key.
+# Replaces a directory with a Hugging Face model's files, fetched from its
+# pins.sh entry: <prefix>_REVISION, and <prefix>_FILE_<key> and
+# <prefix>_SHA256_<key> for each key. The files go to a sibling directory
+# first, so a failed fetch keeps the model already there.
 # shellcheck disable=SC2329 # run through semble_tool
 fetch_model() { # repo prefix dir key...
-  local revision=${2}_REVISION key file sha256
-  rm -rf "$3" || return 1
-  mkdir -p "$3" || return 1
+  local revision=${2}_REVISION new=$3.new key file sha256
+  rm -rf "$new" && mkdir -p "$new" || return 1
   for key in "${@:4}"; do
     file=${2}_FILE_$key sha256=${2}_SHA256_$key
-    fetch_verified \
+    if ! fetch_verified \
       "https://huggingface.co/$1/resolve/${!revision}/${!file}" \
-      "${!sha256}" "$3/${!file}" || return 1
+      "${!sha256}" "$new/${!file}"; then
+      rm -rf "$new"
+      return 1
+    fi
   done
+  rm -rf "$3" && mv "$new" "$3"
 }
 
 # Both models are fetched at pinned revisions, so semble never downloads at
