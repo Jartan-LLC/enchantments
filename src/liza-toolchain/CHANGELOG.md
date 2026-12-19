@@ -2,6 +2,8 @@
 
 - semble's sparse model, Shimmer, is pinned by revision and sha256 and installed in the
   volume, so semble never downloads it at runtime.
+- A start warns when one of semble's model folders is gone from the volume, and the next
+  create fetches it again. Before, semble's offline searches failed until a pin changed.
 
 ### Minor
 

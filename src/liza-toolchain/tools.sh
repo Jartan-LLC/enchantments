@@ -9,13 +9,19 @@ retry="retry: bash /usr/local/share/enchantments/liza-toolchain/onCreate.sh,"
 retry+=" then, from the workspace folder:"
 retry+=" bash /usr/local/share/enchantments/liza/updateContent.sh"
 
-# Prints each file a pinned tool installs, one per line.
+# Prints each file or directory a pinned tool installs, one per line.
 tool_files() { # pin-name
   local tool
   case $1 in
     ast-grep | yq | rtk | mdq | stacklit | scip-search | functional-clusters | \
-      mdtoc | bash-policy | semble)
+      mdtoc | bash-policy)
       echo "$mount/bin/$1"
+      ;;
+    # missing_files' -x passes on a directory that's there, so a model folder
+    # is reported only when it's gone.
+    semble)
+      printf '%s\n' "$mount/bin/semble" "$mount/lib/semble-model" \
+        "$mount/lib/semble-sparse-model"
       ;;
     npm-tools)
       for tool in "${npm_tools[@]}"; do
@@ -26,7 +32,7 @@ tool_files() { # pin-name
   esac
 }
 
-# Prints each file a pinned tool installs that isn't executable.
+# Prints each file or directory a pinned tool installs that isn't executable.
 missing_files() { # pin-name
   local file
   while read -r file; do
