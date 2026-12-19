@@ -58,8 +58,9 @@ From `npm/package-lock.json`, run by a pinned Node:
 In a venv that a pinned uv builds from the hash-locked `semble-requirements.txt`:
 
 - **semble**: code search for agents that returns just the snippets they need, mixing
-  static embeddings from the potion-code-16M-v2 model with BM25 keyword matching. The model
-  is pinned by revision and sha256, and the toolchain's environment points semble at it.
+  static embeddings from the blink-code-16M-int8 model with keyword matches from the
+  Shimmer sparse model. Both models are pinned by revision and sha256, and the toolchain's
+  environment points semble at them.
 
 ## Known limitations
 

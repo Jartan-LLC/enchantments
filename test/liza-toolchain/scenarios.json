@@ -1,7 +1,7 @@
 {
   "bookworm": {
     "image": "mcr.microsoft.com/devcontainers/base:bookworm",
-    "onCreateCommand": "git init -q && git config core.fileMode false && echo '/.devcontainer/' >> .git/info/exclude && mkdir -p .claude && echo '{}' > .claude/settings.json && echo '.claude/settings.local.*' > .gitignore && git add .claude .gitignore && git -c user.name=t -c user.email=t@t commit -qm fixture && claude mcp add --scope local context7 -- true",
+    "onCreateCommand": "git init -q && git config core.fileMode false && echo '/.devcontainer/' >> .git/info/exclude && mkdir -p .claude && echo '{}' > .claude/settings.json && echo '.claude/settings.local.*' > .gitignore && mkdir -p src && echo 'fixture() { :; }' > src/fixture.sh && git add .claude .gitignore src && git -c user.name=t -c user.email=t@t commit -qm fixture && claude mcp add --scope local context7 -- true",
     "features": {
       "claude-code": {},
       "liza": {},

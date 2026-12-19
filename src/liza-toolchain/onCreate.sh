@@ -193,12 +193,32 @@ install_pinned uv "$UV_TAG" install_asset \
   "https://github.com/astral-sh/uv/releases/download/$UV_TAG/$uv_asset" \
   "$(pinned UV_SHA256)" "${uv_asset%.tar.gz}/uv" "$lib/uv/uv"
 
-# The model is fetched at a pinned revision, so semble never downloads at
-# runtime: env.append points SEMBLE_MODEL_NAME at it.
+# Replaces a directory with a Hugging Face model's files, fetched from its
+# pins.sh entry: <prefix>_REVISION, and <prefix>_FILE_<key> and
+# <prefix>_SHA256_<key> for each key. The files go to a sibling directory
+# first, so a failed fetch keeps the model already there.
+# shellcheck disable=SC2329 # run through semble_tool
+fetch_model() { # repo prefix dir key...
+  local revision=${2}_REVISION new=$3.new key file sha256
+  rm -rf "$new" && mkdir -p "$new" || return 1
+  for key in "${@:4}"; do
+    file=${2}_FILE_$key sha256=${2}_SHA256_$key
+    if ! fetch_verified \
+      "https://huggingface.co/$1/resolve/${!revision}/${!file}" \
+      "${!sha256}" "$new/${!file}"; then
+      rm -rf "$new"
+      return 1
+    fi
+  done
+  rm -rf "$3" && mv "$new" "$3"
+}
+
+# Both models are fetched at pinned revisions, so semble never downloads at
+# runtime: env.append points SEMBLE_MODEL_NAME and SEMBLE_SPARSE_MODEL_NAME at
+# them.
 # shellcheck disable=SC2329 # run through install_pinned
 semble_tool() {
-  local tmp rc key file sha256
-  local model=https://huggingface.co/minishlab/potion-code-16M-v2/resolve
+  local tmp rc
   [ -x "$lib/uv/uv" ] || return 1
   tmp=$(mktemp -d) || return 1
   # No uv.toml or pyproject.toml of the workspace may steer this install.
@@ -209,18 +229,17 @@ semble_tool() {
     && UV_CACHE_DIR=$tmp "$lib/uv/uv" pip install -q \
       --python "$lib/semble/bin/python" --no-build --require-hashes \
       -r "$here/$SEMBLE_REQUIREMENTS" \
-    && ln -sfn "$lib/semble/bin/semble" "$bin/semble" \
-    && mkdir -p "$lib/semble-model"
+    && ln -sfn "$lib/semble/bin/semble" "$bin/semble"
   rc=$?
   rm -rf "$tmp"
   [ "$rc" -eq 0 ] || return "$rc"
-  for key in CONFIG MODEL MODULES TOKENIZER; do
-    file=SEMBLE_MODEL_FILE_$key sha256=SEMBLE_MODEL_SHA256_$key
-    fetch_verified "$model/$SEMBLE_MODEL_REVISION/${!file}" "${!sha256}" \
-      "$lib/semble-model/${!file}" || return 1
-  done
+  fetch_model minishlab/blink-code-16M-int8 SEMBLE_MODEL "$lib/semble-model" \
+    CONFIG MODEL TOKENIZER \
+    && fetch_model minishlab/shimmer SEMBLE_SPARSE_MODEL \
+      "$lib/semble-sparse-model" CONFIG MODEL TOKENIZER
 }
 requirements_sum=$(sha256sum <"$here/$SEMBLE_REQUIREMENTS" | cut -d' ' -f1)
-install_pinned semble \
-  "$requirements_sum $SEMBLE_MODEL_REVISION $UV_TAG" semble_tool
+semble_pin="$requirements_sum $SEMBLE_MODEL_REVISION"
+semble_pin+=" $SEMBLE_SPARSE_MODEL_REVISION $UV_TAG"
+install_pinned semble "$semble_pin" semble_tool
 exit 0
