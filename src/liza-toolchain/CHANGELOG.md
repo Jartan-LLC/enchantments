@@ -30,6 +30,12 @@
 - semble's embedding model is blink-code-16M-int8, semble's default since 0.7.4, in place of
   potion-code-16M-v2.
 - semble skips the files `.git/info/exclude` lists.
+- `ast-grep`: 0.51.0 → 0.51.3
+- `yq`: v4.54.1 → v4.54.3
+- `rtk`: v1.1.0 → v1.3.0
+- `uv`: 0.13.6 → 0.13.14
+- `node`: v26.13.0 → v26.15.0
+- `go`: 1.27.3 → 1.27.5
 
 ## 1.7.0
 
