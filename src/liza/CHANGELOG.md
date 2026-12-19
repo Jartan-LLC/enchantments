@@ -1,3 +1,19 @@
+## Unreleased
+
+### Minor
+
+- `ripgrep`: 15.2.0 → 16.0.0
+- `pre-commit-uv`: 0.13.6 → 0.13.14
+- `pre-commit`: distlib==0.4.4, filelock==4.2.5, nodeenv==1.11.1, packaging==26.3, platformdirs==4.14.0, python-discovery==1.9.0, pyyaml==6.0.3, virtualenv==21.15.2 → distlib==0.4.5, filelock==4.5.1, nodeenv==1.12.0, packaging==26.4, platformdirs==4.14.10, python-discovery==1.9.11, pyyaml==6.0.4, virtualenv==21.17.4
+  - distlib: 0.4.4 → 0.4.5
+  - filelock: 4.2.5 → 4.5.1
+  - nodeenv: 1.11.1 → 1.12.0
+  - packaging: 26.3 → 26.4
+  - platformdirs: 4.14.0 → 4.14.10
+  - python-discovery: 1.9.0 → 1.9.11
+  - pyyaml: 6.0.3 → 6.0.4
+  - virtualenv: 21.15.2 → 21.17.4
+
 ## 1.5.1
 
 - A repo with a Python project at its root and a nested Python project, such
