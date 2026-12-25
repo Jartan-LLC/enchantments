@@ -5,8 +5,8 @@
 # its leading v.
 
 # pin asset stripe-cli repo=stripe/stripe-cli
-STRIPE_TAG='v1.56.3'
+STRIPE_TAG='v1.57.0'
 STRIPE_ASSET_X86_64='stripe_{version}_linux_x86_64.tar.gz'
-STRIPE_SHA256_X86_64='ecb0dd0bcd62c66e57e8a6f5124ff0fad2400b1bb046566eadff5d6280369a42'
+STRIPE_SHA256_X86_64='6928521fa1cdffa49948c4aafc56283642b0d8b822ce75db1023686dc6a22458'
 STRIPE_ASSET_AARCH64='stripe_{version}_linux_arm64.tar.gz'
-STRIPE_SHA256_AARCH64='e036b4db27894812cb40c2f7b08d4df793c9cf8708da2bd313d7a4734002df57'
+STRIPE_SHA256_AARCH64='ca62c672585caed4e2c39252ccbc8b9b31b43533e21d946f305ccc33d6d7cffd'
