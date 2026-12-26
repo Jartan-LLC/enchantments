@@ -1,3 +1,15 @@
+## Unreleased
+
+### Minor
+
+- `pre-commit-uv`: 0.13.14 → 0.14.0
+- `pre-commit`: filelock==4.5.1, platformdirs==4.14.10, python-discovery==1.9.11, pyyaml==6.0.4, virtualenv==21.17.4 → filelock==4.7.0, platformdirs==4.16.0, python-discovery==1.9.15, pyyaml==6.0.5, virtualenv==21.19.0
+  - filelock: 4.5.1 → 4.7.0
+  - platformdirs: 4.14.10 → 4.16.0
+  - python-discovery: 1.9.11 → 1.9.15
+  - pyyaml: 6.0.4 → 6.0.5
+  - virtualenv: 21.17.4 → 21.19.0
+
 ## 1.6.0
 
 - `ripgrep`: 15.2.0 → 16.0.0
