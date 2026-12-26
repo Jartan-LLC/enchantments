@@ -1,3 +1,27 @@
+## Unreleased
+
+### Minor
+
+- `ast-grep`: 0.51.3 → 0.51.4
+- `yq`: v4.54.3 → v4.55.1
+- `rtk`: v1.3.0 → v1.4.0
+- `uv`: 0.13.14 → 0.14.0
+- `scip-search`: v0.3.0 (16384a7564ec) → v0.4.0 (0b01c86e8762)
+- `node`: v26.15.0 → v26.15.1
+- `semble`: filelock==4.5.1, huggingface-hub==2.7.0, model2vec-rs==0.6.0, pyyaml==6.0.4, semble==0.9.1, tqdm==4.70.1, vicinity==0.4.6 → filelock==4.7.0, huggingface-hub==2.8.0, model2vec-rs==0.6.1, pyyaml==6.0.5, semble==0.9.2, tqdm==4.70.2, vicinity==0.5.0
+  - annotated-types: added 0.8.0
+  - filelock: 4.5.1 → 4.7.0
+  - huggingface-hub: 2.7.0 → 2.8.0
+  - model2vec-rs: 0.6.0 → 0.6.1
+  - orjson: removed
+  - pydantic: added 2.14.4
+  - pydantic-core: added 2.50.5
+  - pyyaml: 6.0.4 → 6.0.5
+  - semble: 0.9.1 → 0.9.2
+  - tqdm: 4.70.1 → 4.70.2
+  - typing-inspection: added 0.4.5
+  - vicinity: 0.4.6 → 0.5.0
+
 ## 1.8.0
 
 - semble's sparse model, Shimmer, is pinned by revision and sha256 and installed in the
