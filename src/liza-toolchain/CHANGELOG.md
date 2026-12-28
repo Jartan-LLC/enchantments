@@ -1,3 +1,8 @@
+## Unreleased
+
+- npm lock:
+  - hono: 4.13.24 → 4.13.28
+
 ## 1.8.0
 
 - semble's sparse model, Shimmer, is pinned by revision and sha256 and installed in the
