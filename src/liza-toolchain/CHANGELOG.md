@@ -1,3 +1,7 @@
+## Unreleased
+
+- `@upstash/context7-mcp`: 4.9.9 → 4.9.15
+
 ## 1.8.0
 
 - semble's sparse model, Shimmer, is pinned by revision and sha256 and installed in the
