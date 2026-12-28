@@ -1,3 +1,7 @@
+## Unreleased
+
+- `grimoire-node`: v26.15.0 → v26.15.1
+
 ## 1.2.0
 
 - `grimoire-node`: v26.13.0 → v26.15.0
