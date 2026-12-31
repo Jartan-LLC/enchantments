@@ -20,11 +20,11 @@ RG_ASSET_AARCH64='ripgrep-{version}-aarch64-unknown-linux-musl.tar.gz'
 RG_SHA256_AARCH64='374f1886be881e8e8683d7107278f7af1b6017fda75eb97de71f5783f42b0110'
 
 # pin asset pre-commit-uv repo=astral-sh/uv
-PRE_COMMIT_UV_TAG='0.13.14'
+PRE_COMMIT_UV_TAG='0.14.0'
 PRE_COMMIT_UV_ASSET_X86_64='uv-x86_64-unknown-linux-musl.tar.gz'
-PRE_COMMIT_UV_SHA256_X86_64='9d643b9d7195db774996f9d1eaf6a3ca9e0a48dded21572014cc0b24ef551c26'
+PRE_COMMIT_UV_SHA256_X86_64='faea6f7a44be208b108a0356a889cad02491e558920276c8622cf8c9d2caca08'
 PRE_COMMIT_UV_ASSET_AARCH64='uv-aarch64-unknown-linux-musl.tar.gz'
-PRE_COMMIT_UV_SHA256_AARCH64='1ab3f15aa9ab8bb856dc183edd2348e4e0f6ec26733d89e3ebd1de4f4611c66f'
+PRE_COMMIT_UV_SHA256_AARCH64='b2e6fd5c9810c7a510850c23d53b673c46c38cbdf88c20c20a4e2f2fcc6c699c'
 
 # pin uv-python pre-commit-python uv=pre-commit-uv
 PRE_COMMIT_PYTHON_VERSION='3.12.16'
